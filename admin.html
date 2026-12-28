@@ -1,209 +1,695 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Administration — LM Coupes</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Raleway:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LM Coupes — CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Raleway:wght@300;400;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rouge: #a80d0d;
+    --rouge-fonce: #7a0a0a;
+    --or: #b8860b;
+    --or-clair: #c9a84c;
+    --noir: #111;
+    --blanc: #111;
+    --gris: rgba(0,0,0,0.05);
+    --bordure: rgba(0,0,0,0.12);
+    --texte-secondaire: rgba(0,0,0,0.5);
+    --danger: #c0392b;
+    --success: #27ae60;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Raleway', sans-serif;
+    background: #ffffff;
+    min-height: 100vh;
+    color: #111;
+    font-size: 15px;
+  }
+
+  /* ===== LOGIN ===== */
+  #loginScreen {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+  }
+  .login-card {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 16px;
+    padding: 48px 40px;
+    width: 100%; max-width: 380px;
+    text-align: center;
+    backdrop-filter: blur(12px);
+  }
+  .login-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 4px;
+    color: var(--or);
+    margin-bottom: 4px;
+  }
+  .login-subtitle { color: var(--texte-secondaire); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 36px; }
+  .login-label { display: block; text-align: left; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--texte-secondaire); margin-bottom: 6px; }
+  .login-input {
+    width: 100%; padding: 12px 16px; border-radius: 8px;
+    background: #f5f5f5; border: 1px solid rgba(0,0,0,0.15);
+    color: #111; font-size: 15px; font-family: inherit;
+    outline: none; transition: border 0.2s;
+  }
+  .login-input:focus { border-color: var(--or); }
+  .login-btn {
+    width: 100%; padding: 13px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--rouge), var(--rouge-fonce));
+    border: none; color: var(--blanc); font-size: 14px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+    margin-top: 20px; transition: opacity 0.2s;
+  }
+  .login-btn:hover { opacity: 0.85; }
+  .login-error { color: var(--danger); font-size: 12px; margin-top: 10px; min-height: 18px; }
+
+  /* ===== DASHBOARD ===== */
+  #dashboard { display: none; }
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .topbar-brand { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--rouge); }
+  .topbar-brand span { font-family: 'Raleway', sans-serif; font-size: 13px; letter-spacing: 2px; color: var(--texte-secondaire); margin-left: 12px; text-transform: uppercase; vertical-align: middle; }
+  .topbar-actions { display: flex; gap: 10px; }
+  .btn-icon {
+    padding: 7px 16px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.15);
+    background: transparent; color: #333; font-size: 12px; letter-spacing: 1px;
+    text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-icon:hover { background: #f5f5f5; border-color: var(--rouge); color: var(--rouge); }
+  .btn-primary {
+    padding: 7px 16px; border-radius: 8px; border: none;
+    background: linear-gradient(135deg, var(--rouge), var(--rouge-fonce));
+    color: var(--blanc); font-size: 12px; letter-spacing: 1px;
+    text-transform: uppercase; cursor: pointer; font-family: inherit;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  .main-content { padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+  /* Stats */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 12px; padding: 20px 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .stat-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--texte-secondaire); margin-bottom: 8px; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 700; color: var(--rouge); }
+  .stat-sub { font-size: 13px; color: var(--texte-secondaire); margin-top: 4px; }
+
+  /* Toolbar */
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .search-box {
+    flex: 1; min-width: 200px; position: relative;
+  }
+  .search-box input {
+    width: 100%; padding: 10px 16px 10px 38px;
+    background: #fff; border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 8px; color: #111; font-size: 14px; font-family: inherit;
+    outline: none; transition: border 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .search-box input:focus { border-color: var(--rouge); }
+  .search-box input::placeholder { color: rgba(0,0,0,0.35); }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--texte-secondaire); font-size: 14px; }
+
+  /* Table */
+  .table-wrap {
+    background: #fff; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .client-table { width: 100%; border-collapse: collapse; }
+  .client-table th {
+    padding: 14px 18px; text-align: left; font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: rgba(0,0,0,0.45);
+    border-bottom: 1px solid rgba(0,0,0,0.08); background: #f9f9f9;
+  }
+  .client-table td { padding: 15px 18px; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 15px; color: #111; }
+  .client-table tr:last-child td { border-bottom: none; }
+  .client-table tr:hover td { background: #fdf5f5; cursor: pointer; }
+  .client-name { font-weight: 700; color: #111; font-size: 15px; }
+  .client-email { color: rgba(0,0,0,0.5); font-size: 13px; }
+  .client-phone { color: rgba(0,0,0,0.5); font-size: 13px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-gold { background: rgba(201,168,76,0.15); color: var(--or); border: 1px solid rgba(201,168,76,0.3); }
+  .badge-rouge { background: rgba(168,13,13,0.08); color: #a80d0d; border: 1px solid rgba(168,13,13,0.2); }
+  .badge-green { background: rgba(39,174,96,0.1); color: #27ae60; border: 1px solid rgba(39,174,96,0.25); }
+  .empty-state { text-align: center; padding: 48px 24px; color: rgba(0,0,0,0.35); }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .table-footer { padding: 10px 16px; color: rgba(0,0,0,0.4); font-size: 12px; border-top: 1px solid rgba(0,0,0,0.07); }
+
+  /* Detail panel */
+  #detailPanel {
+    position: fixed; top: 0; right: -440px; width: 420px; height: 100vh;
+    background: #fff;
+    border-left: 1px solid rgba(0,0,0,0.1); box-shadow: -4px 0 20px rgba(0,0,0,0.08);
+    z-index: 200; transition: right 0.3s ease;
+    overflow-y: auto; display: flex; flex-direction: column;
+  }
+  #detailPanel.open { right: 0; }
+  .panel-header {
+    padding: 20px; border-bottom: 1px solid var(--bordure);
+    display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+  .panel-title { font-family: 'Playfair Display', serif; font-size: 18px; color: #111; }
+  .close-panel { background: none; border: none; color: rgba(0,0,0,0.4); font-size: 20px; cursor: pointer; padding: 4px 8px; }
+  .close-panel:hover { color: #111; }
+  .panel-body { padding: 20px; flex: 1; }
+  .panel-section { margin-bottom: 24px; }
+  .panel-section-title { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--rouge); margin-bottom: 12px; }
+  .info-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { font-size: 13px; color: rgba(0,0,0,0.5); }
+  .info-value { font-size: 15px; font-weight: 600; color: #111; }
+  .appt-item {
+    background: #f9f9f9; border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .appt-service { font-weight: 600; font-size: 15px; color: #111; }
+  .appt-meta { font-size: 13px; color: rgba(0,0,0,0.5); margin-top: 4px; }
+  .appt-price { float: right; color: var(--rouge); font-weight: 700; font-size: 17px; }
+  .edit-field { width: 100%; background: #f5f5f5; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; padding: 8px 12px; color: #111; font-family: inherit; font-size: 13px; outline: none; transition: border 0.2s; }
+  .edit-field:focus { border-color: var(--rouge); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 300; display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.1); border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    padding: 32px; width: 100%; max-width: 440px;
+  }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 24px; color: #111; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: rgba(0,0,0,0.45); margin-bottom: 6px; }
+  .form-input { width: 100%; padding: 10px 14px; background: #f5f5f5; border: 1px solid rgba(0,0,0,0.12); border-radius: 8px; color: #111; font-family: inherit; font-size: 14px; outline: none; transition: border 0.2s; }
+  .form-input:focus { border-color: var(--rouge); }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+  .btn-cancel { padding: 9px 20px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.15); background: transparent; color: rgba(0,0,0,0.5); font-family: inherit; cursor: pointer; transition: all 0.2s; }
+  .btn-cancel:hover { color: #111; border-color: rgba(0,0,0,0.3); }
+  .modal-msg { font-size: 13px; min-height: 20px; margin-top: 8px; }
+  .msg-success { color: var(--success); }
+  .msg-error { color: var(--danger); }
+
+  /* Import modal */
+  .import-zone {
+    border: 2px dashed rgba(0,0,0,0.15); border-radius: 10px; padding: 32px;
+    text-align: center; cursor: pointer; transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+  .import-zone:hover { border-color: var(--rouge); background: rgba(168,13,13,0.03); }
+  .import-zone-icon { font-size: 32px; margin-bottom: 10px; }
+  .import-zone-text { color: rgba(0,0,0,0.5); font-size: 13px; }
+
+  /* Overlay backdrop */
+  .panel-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 190;
+  }
+  .panel-backdrop.open { display: block; }
+
+  @media (max-width: 768px) {
+    .stats-row { grid-template-columns: 1fr; }
+    #detailPanel { width: 100%; right: -100%; }
+    .client-table th:nth-child(3), .client-table td:nth-child(3),
+    .client-table th:nth-child(5), .client-table td:nth-child(5) { display: none; }
+  }
+</style>
 </head>
 <body>
 
-  <!-- LOGIN SCREEN -->
-  <div id="loginScreen" class="login-screen">
-    <div class="login-card">
-      <div class="login-logo">
-        <span class="logo-lm">LM</span>
-        <span class="logo-coupes">COUPES</span>
-      </div>
-      <p class="login-subtitle">Administration</p>
-      <div class="login-divider"></div>
-      <form id="loginForm" class="login-form">
-        <div class="login-field">
-          <label for="adminPassword">Mot de passe</label>
-          <input type="password" id="adminPassword" name="password"
-            placeholder="••••••••" autocomplete="current-password" required />
-        </div>
-        <button type="submit" class="btn-login" id="loginBtn">Connexion</button>
-        <p id="loginError" class="login-error" hidden></p>
-      </form>
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">LM COUPES</div>
+    <div class="login-subtitle">Administration · CRM</div>
+    <label class="login-label" for="pwdInput">Mot de passe</label>
+    <input type="password" id="pwdInput" class="login-input" placeholder="••••••••••••" autocomplete="current-password">
+    <button class="login-btn" onclick="handleLogin()">Accéder au CRM</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="topbar">
+    <div class="topbar-brand">LM COUPES<span>CRM</span></div>
+    <div class="topbar-actions">
+      <button class="btn-icon" onclick="openImportModal()">⬆ Importer</button>
+      <button class="btn-icon" onclick="openSettingsModal()">⚙ Paramètres</button>
+      <button class="btn-icon" onclick="handleLogout()">Déconnecter</button>
     </div>
   </div>
 
-  <!-- ADMIN DASHBOARD -->
-  <div id="adminApp" class="admin-app" hidden>
-
-    <!-- Mobile Header -->
-    <header class="mobile-header">
-      <button class="admin-hamburger" id="adminHamburger">
-        <span></span><span></span><span></span>
-      </button>
-      <div class="mobile-header-brand">
-        <span class="logo-lm">LM</span>
-        <span class="logo-coupes">COUPES</span>
+  <div class="main-content">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total clients</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub">dans la base de données</div>
       </div>
-    </header>
-
-    <!-- Overlay for mobile sidebar -->
-    <div class="sidebar-overlay"></div>
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-logo">
-        <span class="logo-lm">LM</span>
-        <span class="logo-coupes">COUPES</span>
+      <div class="stat-card">
+        <div class="stat-label">Rendez-vous ce mois</div>
+        <div class="stat-value" id="statMonth">0</div>
+        <div class="stat-sub" id="statMonthLabel">ce mois-ci</div>
       </div>
-      <nav class="sidebar-nav">
-        <button class="nav-item active" data-tab="bookings">
-          <span class="nav-icon">📋</span>
-          <span class="nav-label">Réservations</span>
-        </button>
-        <button class="nav-item" data-tab="availability">
-          <span class="nav-icon">🗓</span>
-          <span class="nav-label">Disponibilités</span>
-        </button>
-        <button class="nav-item" data-tab="blocked">
-          <span class="nav-icon">🚫</span>
-          <span class="nav-label">Dates bloquées</span>
-        </button>
-        <button class="nav-item" data-tab="settings">
-          <span class="nav-icon">⚙</span>
-          <span class="nav-label">Paramètres</span>
-        </button>
-      </nav>
-      <div class="sidebar-bottom">
-        <button class="btn-logout" id="logoutBtn">
-          <span>↩</span> Déconnexion
-        </button>
+      <div class="stat-card">
+        <div class="stat-label">Revenus ce mois</div>
+        <div class="stat-value" id="statRevenue">0$</div>
+        <div class="stat-sub">basé sur les réservations</div>
       </div>
-    </aside>
+    </div>
 
-    <!-- Main Content -->
-    <main class="admin-main">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Chercher par nom, email, téléphone..." oninput="filterClients()">
+      </div>
+    </div>
 
-      <!-- TAB: Réservations -->
-      <section class="tab-panel active" id="tab-bookings">
-        <div class="panel-header">
-          <h2 class="panel-title">Réservations</h2>
-          <div class="panel-actions">
-            <input type="date" id="dateFilter" class="input-date" />
-            <button class="btn-all" id="showAllBtn">Toutes</button>
-          </div>
-        </div>
-        <div class="stats-row">
-          <div class="stat-card">
-            <span class="stat-value" id="statToday">—</span>
-            <span class="stat-label">Aujourd'hui</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-value" id="statWeek">—</span>
-            <span class="stat-label">Cette semaine</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-value" id="statTotal">—</span>
-            <span class="stat-label">Total</span>
-          </div>
-        </div>
-        <div id="bookingsList" class="bookings-list">
-          <div class="loading">Chargement...</div>
-        </div>
-      </section>
-
-      <!-- TAB: Disponibilités -->
-      <section class="tab-panel" id="tab-availability">
-        <div class="panel-header">
-          <h2 class="panel-title">Disponibilités</h2>
-          <button class="btn-save" id="saveAvailabilityBtn">Enregistrer</button>
-        </div>
-        <p class="panel-desc">
-          Définissez les jours d'ouverture et les horaires du salon.
-          Les créneaux sont générés toutes les 30 minutes.
-        </p>
-        <div id="availabilityGrid" class="availability-grid">
-          <div class="loading">Chargement...</div>
-        </div>
-      </section>
-
-      <!-- TAB: Dates bloquées -->
-      <section class="tab-panel" id="tab-blocked">
-        <div class="panel-header">
-          <h2 class="panel-title">Dates bloquées</h2>
-        </div>
-        <div class="add-blocked-form">
-          <div class="add-blocked-row">
-            <input type="date" id="blockedDateInput" class="input-date" />
-            <input type="text" id="blockedReasonInput" class="input-text" placeholder="Raison (optionnel)" />
-            <button class="btn-block" id="addBlockedBtn">Bloquer ce jour</button>
-          </div>
-          <p id="blockedError" class="inline-error" hidden></p>
-        </div>
-        <div id="blockedList" class="blocked-list">
-          <div class="loading">Chargement...</div>
-        </div>
-      </section>
-
-      <!-- TAB: Paramètres -->
-      <section class="tab-panel" id="tab-settings">
-        <div class="panel-header">
-          <h2 class="panel-title">Paramètres</h2>
-        </div>
-
-        <div class="settings-section">
-          <h3 class="settings-section-title">Google Calendar</h3>
-          <p class="settings-desc">
-            Connectez votre Google Calendar pour que les réservations et dates bloquées
-            y apparaissent automatiquement.
-          </p>
-
-          <div class="gcal-setup-steps">
-            <p class="settings-hint" style="margin-bottom:14px">
-              <strong style="color:var(--gold)">Comment obtenir un Client ID :</strong>
-            </p>
-            <ol class="settings-hint" style="padding-left:18px;margin-bottom:16px;line-height:2">
-              <li>Allez sur <a href="https://console.cloud.google.com/projectcreate" target="_blank">Google Cloud Console</a> et créez un projet</li>
-              <li>Allez dans <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank">API Library</a> et activez <strong>Google Calendar API</strong></li>
-              <li>Allez dans <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank">OAuth consent screen</a>, choisissez "External", remplissez le nom et email</li>
-              <li>Allez dans <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Credentials</a> → <strong>Create Credentials → OAuth client ID</strong></li>
-              <li>Type: <strong>Web application</strong></li>
-              <li>Ajoutez votre URL de site dans <strong>Authorized JavaScript origins</strong> (ex: <code>https://votre-user.github.io</code>)</li>
-              <li>Copiez le <strong>Client ID</strong> et collez-le ci-dessous</li>
-            </ol>
-          </div>
-
-          <div class="gcal-setup">
-            <div class="form-group-inline">
-              <label for="gcalClientId">Google Client ID</label>
-              <input type="text" id="gcalClientId" class="input-text gcal-input"
-                placeholder="123456789-xxxxx.apps.googleusercontent.com" />
-            </div>
-          </div>
-
-          <div class="settings-actions">
-            <span id="gcalConnectionStatus" class="gcal-conn-status">🔴 Non connecté</span>
-            <button class="btn-test-gcal" id="connectGcalBtn">🔌 Connecter Google Calendar</button>
-            <button class="btn-block" id="disconnectGcalBtn" style="display:none;background:var(--border-2)">
-              Déconnecter
-            </button>
-          </div>
-          <div id="gcalStatus" class="gcal-status" hidden></div>
-        </div>
-
-        <div class="settings-divider"></div>
-
-        <div class="settings-section">
-          <h3 class="settings-section-title">Navigation</h3>
-          <a href="index.html" class="btn-back-site">← Retour au site</a>
-        </div>
-      </section>
-
-    </main>
+    <!-- Table -->
+    <div class="table-wrap">
+      <table class="client-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Contact</th>
+            <th>Téléphone</th>
+            <th>RDV</th>
+            <th>Dernier service</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="clientTableBody"></tbody>
+      </table>
+      <div class="table-footer" id="tableFooter"></div>
+    </div>
   </div>
+</div>
 
-  <!-- Google API scripts -->
-  <script src="https://apis.google.com/js/api.js" async defer></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="admin.js"></script>
+<!-- Detail Panel Backdrop -->
+<div class="panel-backdrop" id="panelBackdrop" onclick="closePanel()"></div>
+
+<!-- Detail Panel -->
+<div id="detailPanel">
+  <div class="panel-header">
+    <div class="panel-title" id="panelName">Client</div>
+    <button class="close-panel" onclick="closePanel()">✕</button>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-title">Paramètres</div>
+    <div class="form-group">
+      <label class="form-label">Mot de passe actuel</label>
+      <input type="password" class="form-input" id="currentPwd" placeholder="••••••••">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nouveau mot de passe</label>
+      <input type="password" class="form-input" id="newPwd" placeholder="••••••••">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Confirmer le nouveau mot de passe</label>
+      <input type="password" class="form-input" id="confirmPwd" placeholder="••••••••">
+    </div>
+    <div class="modal-msg" id="settingsMsg"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeSettingsModal()">Annuler</button>
+      <button class="btn-primary" onclick="changePassword()">Changer le mot de passe</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal">
+    <div class="modal-title">Importer des clients</div>
+    <div class="import-zone" onclick="document.getElementById('jsonFileInput').click()">
+      <div class="import-zone-icon">📂</div>
+      <div class="import-zone-text">Cliquez pour sélectionner <strong>clients_import.json</strong></div>
+      <div class="import-zone-text" style="font-size:11px;margin-top:6px;">ou tout autre fichier JSON de clients</div>
+    </div>
+    <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="handleFileImport(event)">
+    <div class="modal-msg" id="importMsg"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeImportModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'lmcoupes_clients';
+const PWD_KEY = 'lmcoupes_pwd_hash';
+const DEFAULT_PWD = 'lmcoupes2026';
+const SESSION_KEY = 'lmcoupes_session';
+
+/* ===== CRYPTO ===== */
+async function hashPwd(pwd) {
+  const enc = new TextEncoder();
+  const hash = await crypto.subtle.digest('SHA-256', enc.encode(pwd));
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ===== LOGIN ===== */
+document.getElementById('pwdInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleLogin();
+});
+
+async function handleLogin() {
+  const pwd = document.getElementById('pwdInput').value;
+  const errEl = document.getElementById('loginError');
+  if (!pwd) { errEl.textContent = 'Entrez votre mot de passe.'; return; }
+
+  const storedHash = localStorage.getItem(PWD_KEY);
+  let valid = false;
+
+  if (!storedHash) {
+    if (pwd === DEFAULT_PWD) {
+      const h = await hashPwd(DEFAULT_PWD);
+      localStorage.setItem(PWD_KEY, h);
+      valid = true;
+    }
+  } else {
+    const h = await hashPwd(pwd);
+    valid = h === storedHash;
+  }
+
+  if (valid) {
+    sessionStorage.setItem(SESSION_KEY, '1');
+    errEl.textContent = '';
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    loadDashboard();
+  } else {
+    errEl.textContent = 'Mot de passe incorrect.';
+    document.getElementById('pwdInput').value = '';
+    document.getElementById('pwdInput').focus();
+  }
+}
+
+function handleLogout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('pwdInput').value = '';
+}
+
+/* ===== DATA ===== */
+function getClients() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+}
+function saveClients(clients) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+}
+
+/* ===== DASHBOARD ===== */
+let allClients = [];
+let filteredClients = [];
+
+function loadDashboard() {
+  allClients = getClients();
+  updateStats();
+  renderTable(allClients);
+}
+
+function updateStats() {
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const months = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+  let monthAppts = 0, monthRevenue = 0;
+  allClients.forEach(c => {
+    (c.appointments || []).forEach(a => {
+      if (a.date && a.date.startsWith(thisMonth)) {
+        monthAppts++;
+        monthRevenue += (a.price || 0);
+      }
+    });
+  });
+
+  document.getElementById('statTotal').textContent = allClients.length;
+  document.getElementById('statMonth').textContent = monthAppts;
+  document.getElementById('statMonthLabel').textContent = months[now.getMonth()] + ' ' + now.getFullYear();
+  document.getElementById('statRevenue').textContent = monthRevenue + '$';
+}
+
+function filterClients() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  if (!q) { renderTable(allClients); return; }
+  const filtered = allClients.filter(c => {
+    const name = `${c.firstName||''} ${c.lastName||''}`.toLowerCase();
+    const email = (c.email||'').toLowerCase();
+    const phone = (c.phone||'').toLowerCase();
+    return name.includes(q) || email.includes(q) || phone.includes(q);
+  });
+  renderTable(filtered);
+}
+
+function renderTable(clients) {
+  filteredClients = clients;
+  const tbody = document.getElementById('clientTableBody');
+  const footer = document.getElementById('tableFooter');
+
+  if (!clients.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">✂</div><div>Aucun client trouvé</div><div style="font-size:11px;margin-top:6px;">Importez vos anciens clients ou attendez les prochaines réservations</div></div></td></tr>`;
+    footer.textContent = '0 client';
+    return;
+  }
+
+  const sorted = [...clients].sort((a, b) => {
+    const la = getLastApptDate(a), lb = getLastApptDate(b);
+    return la < lb ? 1 : -1;
+  });
+
+  tbody.innerHTML = sorted.map(c => {
+    const appts = c.appointments || [];
+    const total = appts.reduce((s, a) => s + (a.price || 0), 0);
+    const last = appts.length ? appts[appts.length - 1] : null;
+    const badgeClass = appts.length >= 5 ? 'badge-gold' : appts.length >= 2 ? 'badge-green' : 'badge-rouge';
+    const dateStr = last ? formatDate(last.date) : '—';
+    return `<tr onclick="openPanel('${c.id||c.email}')">
+      <td><div class="client-name">${esc(c.firstName||'')} ${esc(c.lastName||'')}</div></td>
+      <td><div class="client-email">${esc(c.email||'')}</div></td>
+      <td><div class="client-phone">${esc(c.phone||'—')}</div></td>
+      <td><span class="badge ${badgeClass}">${appts.length} RDV</span></td>
+      <td style="font-size:12px;color:var(--texte-secondaire)">${esc(last ? last.service : '—')}<br><span style="font-size:11px">${dateStr}</span></td>
+      <td style="color:var(--or);font-weight:700">${total}$</td>
+    </tr>`;
+  }).join('');
+
+  footer.textContent = `${clients.length} client${clients.length > 1 ? 's' : ''}`;
+}
+
+function getLastApptDate(c) {
+  const appts = c.appointments || [];
+  if (!appts.length) return '';
+  return appts.map(a => a.date).sort().pop() || '';
+}
+
+function formatDate(str) {
+  if (!str) return '—';
+  const d = new Date(str + 'T12:00:00');
+  return d.toLocaleDateString('fr-CA', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ===== DETAIL PANEL ===== */
+function openPanel(clientId) {
+  const c = allClients.find(x => (x.id || x.email) === clientId) || allClients.find(x => x.email === clientId);
+  if (!c) return;
+
+  document.getElementById('panelName').textContent = `${c.firstName||''} ${c.lastName||''}`.trim();
+
+  const appts = [...(c.appointments || [])].sort((a,b) => a.date < b.date ? 1 : -1);
+  const total = appts.reduce((s, a) => s + (a.price || 0), 0);
+  const cid = c.id || c.email;
+
+  document.getElementById('panelBody').innerHTML = `
+    <div class="panel-section">
+      <div class="panel-section-title">Informations</div>
+      <div class="info-row">
+        <span class="info-label">Prénom</span>
+        <input class="edit-field" style="width:60%" id="edit_fn" value="${esc(c.firstName||'')}" onblur="saveEdit('${cid}','firstName',this.value)">
+      </div>
+      <div class="info-row">
+        <span class="info-label">Nom</span>
+        <input class="edit-field" style="width:60%" id="edit_ln" value="${esc(c.lastName||'')}" onblur="saveEdit('${cid}','lastName',this.value)">
+      </div>
+      <div class="info-row">
+        <span class="info-label">Email</span>
+        <span class="info-value" style="font-size:12px">${esc(c.email||'—')}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Téléphone</span>
+        <input class="edit-field" style="width:60%" id="edit_ph" value="${esc(c.phone||'')}" placeholder="—" onblur="saveEdit('${cid}','phone',this.value)">
+      </div>
+      <div class="info-row">
+        <span class="info-label">Client depuis</span>
+        <span class="info-value">${c.createdAt ? formatDate(c.createdAt.substring(0,10)) : '—'}</span>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Statistiques</div>
+      <div class="info-row">
+        <span class="info-label">Total rendez-vous</span>
+        <span class="info-value">${appts.length}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Total dépensé</span>
+        <span class="info-value" style="color:var(--or)">${total}$</span>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Historique (${appts.length})</div>
+      ${appts.length ? appts.map(a => `
+        <div class="appt-item">
+          <span class="appt-price">${a.price||0}$</span>
+          <div class="appt-service">${esc(a.service||'')}</div>
+          <div class="appt-meta">${formatDate(a.date)} ${a.time ? '· ' + a.time : ''}${a.note ? '<br><em>' + esc(a.note) + '</em>' : ''}</div>
+        </div>
+      `).join('') : '<div style="color:var(--texte-secondaire);font-size:13px">Aucun rendez-vous enregistré.</div>'}
+    </div>
+  `;
+
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('panelBackdrop').classList.add('open');
+}
+
+function saveEdit(clientId, field, value) {
+  const clients = getClients();
+  const c = clients.find(x => (x.id || x.email) === clientId) || clients.find(x => x.email === clientId);
+  if (!c) return;
+  c[field] = value.trim();
+  saveClients(clients);
+  allClients = clients;
+  document.getElementById('panelName').textContent = `${c.firstName||''} ${c.lastName||''}`.trim();
+  renderTable(filteredClients.length ? filteredClients.map(f => clients.find(x => x.email === f.email) || f) : clients);
+}
+
+function closePanel() {
+  document.getElementById('detailPanel').classList.remove('open');
+  document.getElementById('panelBackdrop').classList.remove('open');
+}
+
+/* ===== SETTINGS ===== */
+function openSettingsModal() {
+  document.getElementById('settingsMsg').textContent = '';
+  document.getElementById('currentPwd').value = '';
+  document.getElementById('newPwd').value = '';
+  document.getElementById('confirmPwd').value = '';
+  document.getElementById('settingsModal').classList.add('open');
+}
+function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('open'); }
+
+async function changePassword() {
+  const current = document.getElementById('currentPwd').value;
+  const nw = document.getElementById('newPwd').value;
+  const cf = document.getElementById('confirmPwd').value;
+  const msg = document.getElementById('settingsMsg');
+
+  if (!current || !nw || !cf) { msg.className = 'modal-msg msg-error'; msg.textContent = 'Remplissez tous les champs.'; return; }
+  if (nw !== cf) { msg.className = 'modal-msg msg-error'; msg.textContent = 'Les nouveaux mots de passe ne correspondent pas.'; return; }
+  if (nw.length < 8) { msg.className = 'modal-msg msg-error'; msg.textContent = 'Le mot de passe doit contenir au moins 8 caractères.'; return; }
+
+  const storedHash = localStorage.getItem(PWD_KEY);
+  const currentHash = await hashPwd(current);
+  if (storedHash && currentHash !== storedHash && current !== DEFAULT_PWD) {
+    msg.className = 'modal-msg msg-error'; msg.textContent = 'Mot de passe actuel incorrect.'; return;
+  }
+
+  const newHash = await hashPwd(nw);
+  localStorage.setItem(PWD_KEY, newHash);
+  msg.className = 'modal-msg msg-success'; msg.textContent = 'Mot de passe changé avec succès!';
+  setTimeout(closeSettingsModal, 1800);
+}
+
+/* ===== IMPORT ===== */
+function openImportModal() {
+  document.getElementById('importMsg').textContent = '';
+  document.getElementById('jsonFileInput').value = '';
+  document.getElementById('importModal').classList.add('open');
+}
+function closeImportModal() { document.getElementById('importModal').classList.remove('open'); }
+
+function handleFileImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const msg = document.getElementById('importMsg');
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const incoming = JSON.parse(e.target.result);
+      if (!Array.isArray(incoming)) throw new Error('Le fichier doit contenir un tableau JSON.');
+      const existing = getClients();
+      const existingEmails = new Map(existing.map(c => [c.email?.toLowerCase(), c]));
+      let added = 0, updated = 0;
+      incoming.forEach(nc => {
+        if (!nc.email) return;
+        const key = nc.email.toLowerCase();
+        if (existingEmails.has(key)) {
+          const ec = existingEmails.get(key);
+          const existingDates = new Set((ec.appointments||[]).map(a => a.date + a.time));
+          (nc.appointments||[]).forEach(a => {
+            if (!existingDates.has(a.date + a.time)) { ec.appointments = ec.appointments || []; ec.appointments.push(a); updated++; }
+          });
+          if (!ec.phone && nc.phone) { ec.phone = nc.phone; }
+        } else {
+          existing.push({ ...nc, email: key });
+          existingEmails.set(key, nc);
+          added++;
+        }
+      });
+      saveClients(existing);
+      allClients = existing;
+      updateStats();
+      renderTable(allClients);
+      msg.className = 'modal-msg msg-success';
+      msg.textContent = `✓ ${added} nouveaux clients ajoutés, ${updated} rendez-vous fusionnés.`;
+    } catch(err) {
+      msg.className = 'modal-msg msg-error';
+      msg.textContent = 'Erreur: ' + err.message;
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ===== INIT ===== */
+if (sessionStorage.getItem(SESSION_KEY)) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  loadDashboard();
+}
+</script>
 </body>
 </html>
